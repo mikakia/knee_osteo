@@ -1,0 +1,17 @@
+
+The project is on the shared folder:
+/nobackup/proj/disk/asaxlab/shared/knee_osteo/
+
+Using ls in knee_osteo folder you will see the job.sh and all the outputs from the previous jobs and the rest of the folders.
+
+How to run batch job 
+sbatch job.sh : you will get a job id from this command
+
+Check if the job is running:
+squeue -u <your_username>
+
+Check the output while the job is running or when it’s done
+cat slurm-<job_id>.out
+
+To check time and cores : 
+seff <job_id>
