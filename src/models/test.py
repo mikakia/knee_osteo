@@ -18,7 +18,7 @@ def main():
     loaders = get_loaders(cfg)
     model = build_model(cfg.num_classes).to(device)
     model.load_state_dict(torch.load(cfg.model_path, map_location=device))
-    model.eval
+    model.eval()
 
     guesses, answers = [], []
     with torch.no_grad():

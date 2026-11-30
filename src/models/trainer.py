@@ -23,7 +23,7 @@ class Trainer:
         training = (split == "train")
         self.model.train(training)
         if training and self.cfg.freeze_backbone:
-            self.model.features.eval() # Keeps the batchnorm statistics fixed in the backbone since it's frozen
+            self.model.features.eval() # Keeps pretrained BatchNorm statistics fixed during fine-tuning
         total_loss, abs_error, correct, count = 0.0, 0, 0, 0
 
         with torch.set_grad_enabled(training):
@@ -67,9 +67,12 @@ class Trainer:
                     else:
                         self.scheduler.step()          
 
-                lr = self.optimizer.param_groups[0]["lr"]
+                learning_rates = ", ".join(
+                    f"{group.get('name', f'group {index + 1}')}={group['lr']:.2e}"
+                    for index, group in enumerate(self.optimizer.param_groups)
+                )
 
-                self.log(f"Epoch {epoch:2d} | lr {lr:.2e} | train loss {tr_loss:.3f} MAE {tr_mae:.3f} "
+                self.log(f"Epoch {epoch:2d} | lr {learning_rates} | train loss {tr_loss:.3f} MAE {tr_mae:.3f} "
                          f"| val loss {va_loss:.3f} acc {va_acc:.3f} MAE {va_mae:.3f} | {minutes:.1f} min")
                 writer.writerow([epoch, tr_loss, tr_acc, tr_mae, va_loss, va_acc, va_mae])
                 f.flush() # write to disk now, not at the end

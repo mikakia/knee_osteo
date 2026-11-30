@@ -18,6 +18,7 @@ training_log.csv is a massive file that contains all logs of all training attemp
 
 ## Project Organization
 
+```
 fl_vip/
 ├── fl_vip/
 │   ├── __init__.py
@@ -45,11 +46,6 @@ fl_vip/
 ├── main.py
 ├── requirements.txt
 └── .env (optional, for local overrides)
-
-
-
-
-
 
 ```
 ├── LICENSE            <- Open-source license if one is chosen
