@@ -10,7 +10,8 @@ class Config:
     csv_path: str = ROOT / "data" / "raw" / "images.csv"        # CSV of data splitting
     model_path: str = ROOT / "models" / "model_finetuned.pt"    # Best checkpoint from the fine-tuning phase
     log_path: str = ROOT / "models" / "training_log.csv"        # Copy of the printouts, saves configuration at top of each run
-    history_path: str = ROOT / "src" / "models" / "history_head.csv" # Edit name or change saved names to not overwrite, history for current model 
+    test_log_path: str = ROOT / "models" / "test_log.csv"       # Saves the testing results, with configuration
+    history_path: str = ROOT / "models" / "history_finetune_acc.csv"    # Edit name or change saved names to not overwrite, history for current model 
     class_folders: tuple = ("0", "1", "2", "3", "4")
 
     split_by: str = "patient" # "image" (just by image) or "patient" (prevents leakage)

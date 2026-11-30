@@ -15,12 +15,12 @@ python src\models\train.py
 python src\models\test.py
 ```
 
-The split mode is configured in `src/config.py`. Use patient-level splitting for evaluation to prevent patients from appearing in multiple splits. The training script uses AdamW with validation-MAE-based learning-rate reduction.
+The split mode is configured in `src/config.py`. Use patient-level splitting for evaluation to prevent patients from appearing in multiple splits. The training script uses AdamW with validation-accuracy-based learning-rate reduction and checkpoint selection.
 
 `base_model.py` uses DenseNet-161. Its CORN output head has `grades - 1` outputs; change this if changing the loss function.
 trainer.py and test.py are also currently set up with the assumption that we are using CORN loss, which then obtain labels from the custom output head.
 
-training_log.csv is a massive file that contains all logs of all training attempts, including the configuration, while history.csv is individual per model training and only contains the training/validation stats.
+training_log.csv contains the training logs and configuration, history.csv contains the per-epoch training/validation metrics, and test_log.csv appends each test report with the configuration used.
 
 
 ## Project Organization
