@@ -8,7 +8,7 @@ class Config:
     # Paths
     data_dir: str = ROOT / "data" / "raw" / "knee_images"       # Leads to parent folder of all classes of images
     csv_path: str = ROOT / "data" / "raw" / "images.csv"        # CSV of data splitting
-    model_path: str = ROOT / "models" / "model_finetuned.pt"    # Best checkpoint from the fine-tuning phase
+    model_path: str = ROOT / "models" / "model_finetuned_acc.pt"    # Best checkpoint from the fine-tuning phase
     log_path: str = ROOT / "models" / "training_log.csv"        # Copy of the printouts, saves configuration at top of each run
     test_log_path: str = ROOT / "models" / "test_log.csv"       # Saves the testing results, with configuration
     history_path: str = ROOT / "models" / "history_finetune_acc.csv"    # Edit name or change saved names to not overwrite, history for current model 
