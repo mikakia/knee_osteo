@@ -38,24 +38,38 @@ def main():
         weight_decay=1e-4,
     )
     head_scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-        head_optimizer, mode="max", factor=0.2, patience=2, min_lr=1e-7
+        head_optimizer, mode="min", factor=0.2, patience=2, min_lr=1e-7
     )
+    
     Trainer(model, loaders, head_optimizer, head_cfg, device, scheduler=head_scheduler).fit()
 
     model.load_state_dict(torch.load(head_cfg.model_path, map_location=device))
 
-    for p in model.features.denseblock4.parameters():
-        p.requires_grad = True
-    for p in model.features.norm5.parameters():
-        p.requires_grad = True
+    fine_tune_entire_backbone = cfg.fine_tune_entire_model
 
-    optimizer = torch.optim.AdamW([
-        {"params": model.classifier.parameters(), "lr": cfg.learning_rate, "name": "head"},
-        {"params": model.features.denseblock4.parameters(), "lr": cfg.learning_rate * 0.1, "name": "denseblock4"},
-        {"params": model.features.norm5.parameters(), "lr": cfg.learning_rate * 0.1, "name": "norm5"},
-    ], weight_decay=1e-4)
+    if fine_tune_entire_backbone:
+        for p in model.features.parameters():
+            p.requires_grad = True
+
+        optimizer = torch.optim.AdamW([
+            {"params": model.classifier.parameters(), "lr": cfg.learning_rate, "name": "head"}
+            {"params": model.features.parameters(), "lr": cfg.learning_rate * 0.1, "name": "backbone"},
+        ], weight_decay=1e-4)
+        
+    else:
+        for p in model.features.denseblock4.parameters():
+            p.requires_grad = True
+        for p in model.features.norm5.parameters():
+            p.requires_grad = True
+
+        optimizer = torch.optim.AdamW([
+            {"params": model.classifier.parameters(), "lr": cfg.learning_rate, "name": "head"},
+            {"params": model.features.denseblock4.parameters(), "lr": cfg.learning_rate * 0.1, "name": "denseblock4"},
+            {"params": model.features.norm5.parameters(), "lr": cfg.learning_rate * 0.1, "name": "norm5"},
+        ], weight_decay=1e-4)
+
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-        optimizer, mode="max", factor=0.2, patience=2, min_lr=1e-7
+        optimizer, mode="min", factor=0.2, patience=2, min_lr=1e-7
     )
 
     Trainer(model, loaders, optimizer, cfg, device, scheduler=scheduler).fit()
