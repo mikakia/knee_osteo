@@ -1,19 +1,21 @@
-import torch
+from pathlib import Path
+import subprocess
+import sys
 
-from datafunctions.dataset import KneeOsteoDataset
-from models.cnn import CNN
+
+ROOT = Path(__file__).resolve().parent
+PIPELINE = (
+    ROOT / "src" / "datafunctions" / "prepare_data.py",
+    ROOT / "src" / "models" / "train.py",
+    ROOT / "src" / "models" / "test.py",
+)
 
 
 def main():
-    dataset = KneeOsteoDataset()
-    dataset.summary()
+    for script in PIPELINE:
+        print(f"\n=== Running {script.relative_to(ROOT)} ===", flush=True)
+        subprocess.run([sys.executable, str(script)], cwd=ROOT, check=True)
 
-    model = CNN(num_classes=len(dataset.classes))
-
-    image, _label = dataset[0]
-    output = model(image.unsqueeze(0))
-    print("Output shape:", output.shape)
-    print("Predicted class:", torch.argmax(output, dim=1).item())
 
 if __name__ == "__main__":
     main()

@@ -5,12 +5,19 @@ To be able to use the packages(such as datafunctions which was not visible to th
 
 ## Training a model
 1. Ensure all paths and settings are correct in config file.
-2. Run prepare_data.py which will create a CSV that contains the data split. dataset.py depends on this CSV.
-3. Run train.py which will train a model, print out logs per epoch, save the best performing model, and save logs of training.
-4. Run test.py which will give a summary of the testing, as well as a confusion matrix.
+2. From the project root, run `python main.py`. This creates the configured train/validation/test split, trains the classifier head, fine-tunes the final DenseNet block from the best head checkpoint, and evaluates the best fine-tuned checkpoint on the test split.
 
-To adjust optimizer and scheduler, change these in train.py. It currently uses ADAM and StepLR.
-base_model.py is currently DenseNet-161, and has the option of training all layers or just the output head. Important: output head = grades - 1 to work with CORN loss. Change the output if changing the loss function.
+The steps can also be run individually from the project root:
+
+```powershell
+python src\datafunctions\prepare_data.py
+python src\models\train.py
+python src\models\test.py
+```
+
+The split mode is configured in `src/config.py`. Use patient-level splitting for evaluation to prevent patients from appearing in multiple splits. The training script uses AdamW with validation-MAE-based learning-rate reduction.
+
+`base_model.py` uses DenseNet-161. Its CORN output head has `grades - 1` outputs; change this if changing the loss function.
 trainer.py and test.py are also currently set up with the assumption that we are using CORN loss, which then obtain labels from the custom output head.
 
 training_log.csv is a massive file that contains all logs of all training attempts, including the configuration, while history.csv is individual per model training and only contains the training/validation stats.
