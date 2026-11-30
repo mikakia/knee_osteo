@@ -38,7 +38,7 @@ def main():
         weight_decay=1e-4,
     )
     head_scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-        head_optimizer, mode="min", factor=0.2, patience=2, min_lr=1e-7
+        head_optimizer, mode="max", factor=0.2, patience=2, min_lr=1e-7
     )
     Trainer(model, loaders, head_optimizer, head_cfg, device, scheduler=head_scheduler).fit()
 
@@ -55,7 +55,7 @@ def main():
         {"params": model.features.norm5.parameters(), "lr": cfg.learning_rate * 0.1, "name": "norm5"},
     ], weight_decay=1e-4)
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-        optimizer, mode="min", factor=0.2, patience=2, min_lr=1e-7
+        optimizer, mode="max", factor=0.2, patience=2, min_lr=1e-7
     )
 
     Trainer(model, loaders, optimizer, cfg, device, scheduler=scheduler).fit()

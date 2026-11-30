@@ -47,7 +47,7 @@ class Trainer:
         return total_loss / count, correct / count, abs_error / count
 
     def fit(self):
-        best_mae, epochs_without_improvement = float("inf"), 0
+        best_accuracy, epochs_without_improvement = float("-inf"), 0
         self.log(f"\n=== Run started {datetime.now():%Y-%m-%d %H:%M} ===")
         self.log(f"Settings: {self.cfg}")
 
@@ -63,7 +63,7 @@ class Trainer:
 
                 if self.scheduler is not None:
                     if isinstance(self.scheduler, torch.optim.lr_scheduler.ReduceLROnPlateau):
-                        self.scheduler.step(va_mae)
+                        self.scheduler.step(va_acc)
                     else:
                         self.scheduler.step()          
 
@@ -77,14 +77,14 @@ class Trainer:
                 writer.writerow([epoch, tr_loss, tr_acc, tr_mae, va_loss, va_acc, va_mae])
                 f.flush() # write to disk now, not at the end
 
-                if va_mae < best_mae:
-                    best_mae = va_mae
+                if va_acc > best_accuracy:
+                    best_accuracy = va_acc
                     epochs_without_improvement = 0
                     torch.save(self.model.state_dict(), self.cfg.model_path)
                 else:
                     epochs_without_improvement += 1
                     if epochs_without_improvement >= self.cfg.patience:
-                        self.log("Validation MAE stopped imporving, stopping early.")
+                        self.log("Validation accuracy stopped improving, stopping early.")
                         break
 
-            self.log(f"Best validation MAE: {best_mae:.3f}")
+            self.log(f"Best validation accuracy: {best_accuracy:.3f}")
