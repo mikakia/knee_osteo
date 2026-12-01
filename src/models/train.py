@@ -52,7 +52,7 @@ def main():
             p.requires_grad = True
 
         optimizer = torch.optim.AdamW([
-            {"params": model.classifier.parameters(), "lr": cfg.learning_rate, "name": "head"}
+            {"params": model.classifier.parameters(), "lr": cfg.learning_rate, "name": "head"},
             {"params": model.features.parameters(), "lr": cfg.learning_rate * 0.1, "name": "backbone"},
         ], weight_decay=1e-4)
         
